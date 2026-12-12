@@ -1,0 +1,36 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.calendar.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.calendar.app'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        cal {
+            storeFile file('cal.keystore')
+            storePassword 'cal12345'
+            keyAlias 'cal'
+            keyPassword 'cal12345'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.cal
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
