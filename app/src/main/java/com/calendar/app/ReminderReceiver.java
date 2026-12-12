@@ -9,6 +9,8 @@ import android.content.Intent;
 
 import org.json.JSONObject;
 
+import java.time.LocalDate;
+
 public class ReminderReceiver extends BroadcastReceiver {
 
     @Override
@@ -17,17 +19,26 @@ public class ReminderReceiver extends BroadcastReceiver {
         JSONObject ev = Store.get(id);
         if (ev == null) return;
 
+        LocalDate day = Store.start(ev);
+        String d = intent.getStringExtra("date");
+        if (d != null) {
+            try {
+                day = LocalDate.parse(d);
+            } catch (Exception ignored) {
+            }
+        }
+
         Intent open = new Intent(c, MainActivity.class);
-        open.putExtra("date", ev.optString("date"));
+        if (day != null) open.putExtra("date", day.toString());
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, id, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        String text = Store.whenText(ev);
-        String note = ev.optString("note", "");
-        if (!note.isEmpty()) text = text + " · " + note;
+        String text = Store.whenText(ev, day);
+        String place = ev.optString("place", "");
+        if (!place.isEmpty()) text = text + " · " + place;
 
         Notification n = new Notification.Builder(c, App.channel)
-                .setSmallIcon(R.drawable.ic_note)
+                .setSmallIcon(R.drawable.ic_today)
                 .setColor(Store.color(ev.optInt("color", 0)))
                 .setContentTitle(ev.optString("title"))
                 .setContentText(text)
@@ -38,5 +49,6 @@ public class ReminderReceiver extends BroadcastReceiver {
                 .build();
 
         c.getSystemService(NotificationManager.class).notify(id, n);
+        Reminders.schedule(c, ev);
     }
 }
